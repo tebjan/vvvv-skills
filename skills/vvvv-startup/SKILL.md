@@ -10,6 +10,8 @@ metadata:
 
 # Launching vvvv gamma
 
+When a task names a document, open its exact path. Use the same tracked `.vl` for editing, diagnostics and owner review, and keep checkpoints in Git. For a live C# or shader edit, update the source file the running document already references. Verify that gamma opened the named document before reporting a successful launch.
+
 ## Filesystem Paths
 
 | Location | Path |
