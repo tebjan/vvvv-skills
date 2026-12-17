@@ -39,6 +39,8 @@ group implementation data under a typed output when it travels as one value.
 Name pins for the quantity they carry, such as **Source Aspect** for width
 divided by height.
 
+Keep distinct ProcessNode interfaces for examples that expose different controls. They can share one source project and reuse the implementation. At a shader boundary, use standard vectors, scalars and resources. Use the existing VL image and texture operations to pass image data forward and keep upload and lifetime with the texture node. Resolve video proportions from the source rather than a resized inference image.
+
 ## Regions
 
 Executable control-flow regions have evaluation semantics. A visual help-patch
