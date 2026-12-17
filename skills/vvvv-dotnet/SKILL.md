@@ -38,13 +38,17 @@ Key settings:
 
 There are two workflows for integrating C# with a .vl document:
 
-**Source project reference** (live reload): The .vl document references a .csproj. vvvv compiles .cs source files itself via Roslyn into in-memory assemblies — no `dotnet build` needed. On every .cs file save, vvvv detects the change and recompiles automatically. The output path in .csproj is not involved during live development; it is used for NuGet packaging and deployment.
+**Source project reference** (live reload): Use **New → C# File** in the gamma build you target. Inspect the generated SDK-style project, its NuGet configuration and assembly attributes, and the relative `ProjectDependency` saved in the `.vl` document. Gamma 8.1 fills its .NET 10 template with the running build's `VL.Core` version. It builds the project through MSBuild, then imports the compiled assembly into the generated VL application. If you customize the project's output or platform settings, verify where the editor expects the output when it supplies `OutputPath=bin/vvvv`.
 
-**Binary reference** (no live reload): The .vl document references a pre-compiled DLL or NuGet package. To apply C# changes, rebuild externally (`dotnet build`) and restart vvvv. This is the standard workflow for larger projects and stable libraries.
+**Binary reference**: Use a built library or package for shared, published nodes. Rebuild it through its normal release or development entry point. Reload the host when it already holds that binary generation.
 
-Shaders (.sdsl files) always live-reload regardless of workflow.
+### Resolve shared dependencies once
 
-**For AI agents**: regardless of workflow, run `dotnet build` to verify your code compiles — you cannot see vvvv's compiler output. For source project references, vvvv picks up changes on file save automatically (no restart needed). For binary references, `dotnet build` is required and the user must restart vvvv.
+- Reference the package that supplies the API. Read `obj/project.assets.json` before adding another reference to an assembly already available transitively. For example, a matching `VL.Stride.Runtime` brings both `VL.Core` and the Stride runtime graph. Use the versions resolved for the target gamma build.
+- The C# project restore and the VL document restore have separate reference graphs. Compare the package versions, DLL paths and full assembly identities in both when diagnosing `CS1704`. `Private=false` and `ExcludeAssets="runtime"` still allow compile-time references. A C# project can build successfully and the generated VL application can still fail at emit.
+- Verify a source project in the real entry patch. Confirm that its nodes resolve on open, then save a compatible `.cs` edit and observe the resulting change in the same gamma process. The open `.vl` is live editor state. For a source reload check, edit the loaded C# file and leave the open document alone.
+
+See [Writing nodes using C#](https://thegraybook.vvvv.org/reference/extending/writing-nodes.html) and [Referencing libraries](https://thegraybook.vvvv.org/reference/libraries/referencing.html).
 
 ## Required Global Usings
 
