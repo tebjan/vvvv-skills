@@ -17,7 +17,10 @@ metadata:
 - **Spreading** — connecting a `Spread<T>` to a single-value input auto-iterates the node
 - Every frame, the entire connected graph evaluates; disconnected subgraphs are skipped
 
-Both visual patches and C# source projects operate in a live environment — edits take effect immediately while the program runs. Patch changes preserve node state; C# code changes trigger a node restart (Dispose → Constructor). You can adjust parameters, add connections, and restructure patches while seeing results in real-time.
+Edits in the running editor affect the live patch. An external write to the saved
+`.vl` changes the disk file and reaches the live document through a reload.
+Coordinate patch reloads with the editor owner so unsaved changes can be kept.
+For C# live-edit checks, follow the [source project workflow](../vvvv-dotnet/SKILL.md#how-vvvv-uses-c-code).
 
 ## When to Patch vs Write C#
 
@@ -28,7 +31,15 @@ Both visual patches and C# source projects operate in a live environment — edi
 | UI composition and layout | .NET library interop |
 | Simple transformations | Native resource management |
 
-As a rule: **patch the data flow, code the algorithms**.
+As a rule: **patch the data flow, code the algorithms**. When an upstream node
+already exposes a managed result type, pass it directly to the C# consumer.
+Extract related fields and keep the conversion together inside the node.
+Expose semantic controls individually when patchers need to tune them, and
+group implementation data under a typed output when it travels as one value.
+Name pins for the quantity they carry, such as **Source Aspect** for width
+divided by height.
+
+Keep distinct ProcessNode interfaces for examples that expose different controls. They can share one source project and reuse the implementation. At a shader boundary, use standard vectors, scalars and resources. Use the existing VL image and texture operations to pass image data forward and keep upload and lifetime with the texture node. Resolve video proportions from the source rather than a resized inference image.
 
 ## Regions
 
